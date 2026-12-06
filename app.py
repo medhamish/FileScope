@@ -25,6 +25,8 @@ app = Flask(__name__)
 largest_scan_executor = ThreadPoolExecutor(max_workers=2)
 largest_scan_jobs = {}
 largest_scan_jobs_lock = Lock()
+DEMO_MODE = os.environ.get("VERCEL") == "1"
+DEMO_ROOT = os.path.join(app.root_path, "demo_storage")
 
 FILE_CATEGORIES = {
     "documents": {".pdf", ".doc", ".docx", ".odt", ".rtf", ".txt", ".md", ".xls", ".xlsx", ".csv", ".ods", ".ppt", ".pptx", ".odp"},
@@ -42,12 +44,17 @@ def file_category(extension):
 
 @app.route("/")
 def home():
-    return render_template("index.html")
+    return render_template("index.html", demo_mode=DEMO_MODE)
 
 
 # Get available disk drives
 @app.route("/api/drives")
 def get_drives():
+    if DEMO_MODE:
+        total = 256 * 1024 ** 3
+        used = 112 * 1024 ** 3
+        return jsonify([{"name": DEMO_ROOT, "label": "Demo Drive", "total": total, "used": used, "free": total - used}])
+
     drives = []
 
     for letter in string.ascii_uppercase:
@@ -200,7 +207,8 @@ def largest_files():
                 break
         except ValueError:
             continue
-    if not path_is_on_drive:
+    is_demo_path = DEMO_MODE and os.path.commonpath([absolute_path, os.path.abspath(DEMO_ROOT)]) == os.path.abspath(DEMO_ROOT)
+    if not path_is_on_drive and not is_demo_path:
         return jsonify({"error": "Scan path must be on an available drive"}), 400
 
     extension_categories = {
@@ -403,7 +411,8 @@ def scan_permissions():
                 break
         except ValueError:
             continue
-    if not allowed:
+    is_demo_path = DEMO_MODE and os.path.commonpath([scan_path, os.path.realpath(DEMO_ROOT)]) == os.path.realpath(DEMO_ROOT)
+    if not allowed and not is_demo_path:
         return jsonify({"error": "Scan path must be on an available drive"}), 400
 
     executable_extensions = {".exe", ".com", ".bat", ".cmd", ".msi", ".scr", ".ps1", ".vbs", ".js", ".py", ".sh"}

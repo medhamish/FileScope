@@ -90,7 +90,7 @@ function populateAnalysisDriveSelects() {
         const select = document.getElementById(id);
         const selected = select.value;
         select.replaceChildren(new Option("Select Drive", ""));
-        drives.forEach(drive => select.add(new Option(drive.name, drive.name)));
+        drives.forEach(drive => select.add(new Option(drive.label || drive.name, drive.name)));
         if (drives.some(drive => drive.name === selected)) select.value = selected;
     });
 }
@@ -162,7 +162,7 @@ function renderSystemInformation(data) {
     data.drives.forEach(drive => {
         const item = document.createElement("div"); item.className = "system-drive-item";
         const heading = document.createElement("div"); heading.className = "system-drive-heading";
-        const name = document.createElement("strong"); name.textContent = drive.name;
+        const name = document.createElement("strong"); name.textContent = drive.label || drive.name;
         const percentage = drive.total ? drive.used / drive.total * 100 : 0;
         const percent = document.createElement("span"); percent.textContent = `${percentage.toFixed(1)}% used`;
         heading.append(name, percent);
@@ -205,7 +205,7 @@ function renderDriveCards() {
         const details = document.createElement("div");
 
         const title = document.createElement("h3");
-        title.textContent = "Drive " + drive.name;
+        title.textContent = drive.label || "Drive " + drive.name;
 
         const subtitle = document.createElement("p");
         subtitle.textContent = "Local Disk";
@@ -396,7 +396,7 @@ function populateDriveSelect() {
     drives.forEach(drive => {
         const option = document.createElement("option");
         option.value = drive.name;
-        option.textContent = drive.name;
+        option.textContent = drive.label || drive.name;
 
         select.appendChild(option);
     });

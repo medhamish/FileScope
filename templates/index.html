@@ -97,6 +97,12 @@
         <!-- Dashboard View -->
         <section id="dashboard-view" class="page-view">
 
+            {% if demo_mode %}
+            <div class="panel" role="status" style="padding: 14px 18px; margin-bottom: 20px; border-left: 3px solid #9b7aff;">
+                <strong>Demo mode</strong> · Sample storage and files are shown because this cloud deployment cannot access your computer’s local drives.
+            </div>
+            {% endif %}
+
             <div class="welcome-section">
                 <div>
                     <h2>Storage Overview</h2>

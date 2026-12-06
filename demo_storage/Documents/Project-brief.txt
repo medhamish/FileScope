@@ -1,0 +1,4 @@
+FileScope sample document
+
+This fictional file is included to demonstrate the FileScope cloud preview.
+The storage figures and file names in Demo mode are illustrative only.
