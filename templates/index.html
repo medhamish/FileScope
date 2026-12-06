@@ -1,0 +1,444 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FileScope | File System Analyzer</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <a href="#" class="logo" id="home-logo" aria-label="FileScope home — open Dashboard">
+            <span class="logo-icon">◈</span>
+            <h2>FileScope</h2>
+        </a>
+
+        <p class="menu-label">WORKSPACE</p>
+
+        <nav>
+            <a href="#" class="nav-link active" data-view="dashboard">
+                <span>▦</span> Dashboard
+            </a>
+            <a href="#" class="nav-link" data-view="explorer">
+                <span>📁</span> File Explorer
+            </a>
+            <a href="#" class="nav-link" data-view="analytics">
+                <span>◔</span> Storage Analytics
+            </a>
+        </nav>
+
+        <nav>
+        <a href="#" class="nav-link" data-view="largest-files"><span>⇧</span> Largest Files</a>
+        <a href="#" class="nav-link" data-view="file-insights"><span>◉</span> File Insights</a>
+        </nav>
+        <p class="menu-label">SYSTEM</p>
+        <nav>
+            <a href="#" class="nav-link" data-view="permissions"><span>🔒</span> Permissions &amp; Attributes</a>
+            <a href="#" class="nav-link" data-view="system-information"><span>ⓘ</span> System Information</a>
+            <a href="#" class="nav-link" data-view="about"><span>✦</span> About FileScope</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="system-status">
+                <span class="status-dot"></span>
+                System Connected
+            </div>
+            <p>FileScope v1.0</p>
+            <p>OS Mini Project</p>
+        </div>
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1 id="page-title">Dashboard</h1>
+                <p>Monitor and analyze your filesystem.</p>
+            </div>
+
+            <div class="topbar-right">
+                <span class="live-status">● Live</span>
+                <div class="profile-menu-wrap">
+                    <button type="button" class="avatar" id="profile-button" aria-label="Open user profile" aria-haspopup="dialog" aria-expanded="false" aria-controls="profile-popover">M</button>
+                    <div id="profile-popover" class="profile-popover hidden" role="dialog" aria-labelledby="profile-app-name">
+                        <div class="profile-popover-header">
+                            <div class="profile-popover-avatar" aria-hidden="true">M</div>
+                            <div class="profile-popover-identity">
+                                <strong id="profile-app-name">FileScope</strong>
+                                <span id="profile-username">Loading username…</span>
+                                <span id="profile-hostname">Loading computer…</span>
+                            </div>
+                        </div>
+                        <div class="profile-version">Application version <strong>v1.0</strong></div>
+                        <div class="profile-popover-links">
+                            <button type="button" data-profile-view="system-information"><span>ⓘ</span> System Information</button>
+                            <button type="button" data-profile-view="about"><span>✦</span> About FileScope</button>
+                        </div>
+                        <button type="button" class="profile-settings-toggle" id="profile-settings-toggle" aria-expanded="false" aria-controls="profile-settings"><span>⚙</span> Settings <span class="profile-chevron">⌄</span></button>
+                        <div id="profile-settings" class="profile-settings hidden">
+                            <label for="compact-mode-toggle"><span><strong>Compact tables</strong><small>Reduce row spacing across the app</small></span><input id="compact-mode-toggle" type="checkbox"></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+
+        <!-- Dashboard View -->
+        <section id="dashboard-view" class="page-view">
+
+            <div class="welcome-section">
+                <div>
+                    <h2>Storage Overview</h2>
+                    <p>Here's what's happening with your disks.</p>
+                </div>
+                <button class="refresh-btn" onclick="loadDashboard()">
+                    ↻ Refresh
+                </button>
+            </div>
+
+            <!-- Statistics -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Total Storage</span>
+                        <span class="stat-icon purple">▤</span>
+                    </div>
+                    <h2 id="total-storage">Loading...</h2>
+                    <p>Across available drives</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Used Storage</span>
+                        <span class="stat-icon blue">▰</span>
+                    </div>
+                    <h2 id="used-storage">Loading...</h2>
+                    <p>Currently occupied</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Free Storage</span>
+                        <span class="stat-icon green">▱</span>
+                    </div>
+                    <h2 id="free-storage">Loading...</h2>
+                    <p>Available space</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Available Drives</span>
+                        <span class="stat-icon orange">▣</span>
+                    </div>
+                    <h2 id="drive-count">0</h2>
+                    <p>Detected partitions</p>
+                </div>
+
+            </div>
+
+
+            <!-- Drive Cards -->
+            <div class="section-heading">
+                <div>
+                    <h2>Your Drives</h2>
+                    <p>Storage utilization by partition</p>
+                </div>
+            </div>
+
+            <div id="drive-container" class="drive-grid">
+                <p>Loading drives...</p>
+            </div>
+
+
+            <!-- Analytics -->
+            <div class="charts-grid">
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h3>Storage Distribution</h3>
+                        <span>All Drives</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="storageChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h3>Storage Summary</h3>
+                    </div>
+                    <div id="storage-summary"></div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- File Explorer View -->
+        <section id="explorer-view" class="page-view hidden">
+
+            <div class="section-heading">
+                <div>
+                    <h2>File Explorer</h2>
+                    <p>Browse and inspect your directories.</p>
+                </div>
+            </div>
+
+            <div class="explorer-toolbar">
+                <select id="drive-select">
+                    <option value="">Select Drive</option>
+                </select>
+
+                <input
+                    type="text"
+                    id="search-input"
+                    placeholder="Search files and folders..."
+                >
+
+                <select id="sort-select">
+                    <option value="name">Sort by Name</option>
+                    <option value="size">Sort by Size</option>
+                    <option value="date">Sort by Date</option>
+                </select>
+
+                <button id="search-btn">Search</button>
+            </div>
+
+            <div class="explorer-info">
+    <div class="breadcrumb" id="breadcrumb">
+        Select a drive to begin browsing.
+    </div>
+
+    <span id="file-count">0 items</span>
+</div>
+
+            <div class="panel file-panel">
+                <div class="file-table-wrapper">
+                    <table>
+                        <thead>
+    <tr>
+        <th>Name</th>
+        <th>Type</th>
+        <th>Extension</th>
+        <th>Size</th>
+        <th>Last Modified</th>
+    </tr>
+</thead>
+<tbody id="file-list">
+    <tr>
+        <td colspan="5">Select a drive to view files.</td>
+    </tr>
+</tbody>
+                    </table>
+                </div>
+            </div>
+
+<div class="panel file-panel">
+    <div class="file-table-wrapper">
+        <table>
+            <!-- Your existing file table -->
+        </table>
+    </div>
+</div>
+
+<!-- PASTE THE NEW CODE HERE -->
+
+<div class="panel details-panel">
+    <h3>File Details</h3>
+    <div id="file-details">
+        <p>Select a file or folder to inspect its properties.</p>
+    </div>
+</div>
+
+
+        </section>
+
+
+        <!-- Analytics View -->
+        <section id="analytics-view" class="page-view hidden">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Storage Analytics</h2>
+                    <p>Understand your disk utilization.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Drive Utilization</h3>
+                <div id="analytics-drives"></div>
+            </div>
+
+        </section>
+
+        <section id="largest-files-view" class="page-view hidden">
+            <div class="section-heading"><div><h2>Largest Files</h2><p>Find and compare the biggest files in a drive or folder.</p></div></div>
+            <div class="panel largest-controls">
+                <label>Drive <select id="largest-drive-select"><option value="">Select Drive</option></select></label>
+                <label>Folder <select id="largest-folder-select"><option value="">Choose a drive first</option></select></label>
+                <button type="button" id="use-current-folder-btn">Use Explorer folder</button>
+                <label>Results <select id="largest-limit-select"><option value="10">Top 10</option><option value="20">Top 20</option><option value="50">Top 50</option></select></label>
+                <label>Category <select id="largest-category-select"><option value="all">All files</option><option value="documents">Documents</option><option value="images">Images</option><option value="videos">Videos</option><option value="audio">Audio</option><option value="archives">Archives</option><option value="applications">Applications</option><option value="other">Other</option></select></label>
+                <button type="button" id="largest-scan-btn">Scan</button>
+            </div>
+            <p id="largest-scan-status" class="scan-status" aria-live="polite">Choose a drive or folder to begin.</p>
+            <div class="stats-grid largest-summary-grid">
+                <div class="stat-card"><div class="stat-top"><span>Files Scanned</span></div><h2 id="largest-total-files">—</h2></div>
+                <div class="stat-card"><div class="stat-top"><span>Storage Analyzed</span></div><h2 id="largest-total-size">—</h2></div>
+                <div class="stat-card"><div class="stat-top"><span>Largest File</span></div><h2 id="largest-largest-file">—</h2><p id="largest-largest-size"></p></div>
+                <div class="stat-card"><div class="stat-top"><span>Average File Size</span></div><h2 id="largest-average-size">—</h2></div>
+            </div>
+            <div class="panel largest-chart-panel"><div class="panel-heading"><h3>Largest Files Compared</h3><span>File size</span></div><div class="largest-chart-wrap"><canvas id="largest-files-chart"></canvas></div></div>
+            <div class="panel file-panel largest-table-panel"><div class="file-table-wrapper"><table><thead><tr><th>File Name</th><th>Type</th><th>Extension</th><th>Size</th><th>Location</th><th>Last Modified</th></tr></thead><tbody id="largest-files-results"><tr><td colspan="6">Scan a drive or folder to see results.</td></tr></tbody></table></div></div>
+            <div class="panel details-panel" id="largest-file-details"><h3>File Details</h3><p>Click a result to inspect its properties.</p></div>
+        </section>
+
+        <section id="file-insights-view" class="page-view hidden">
+            <div class="section-heading"><div><h2>File Insights</h2><p>Understand file types and storage use across a drive or folder.</p></div></div>
+            <div class="panel largest-controls">
+                <label>Drive <select id="insights-drive-select"><option value="">Select Drive</option></select></label>
+                <label>Folder <select id="insights-folder-select"><option value="">Choose a drive first</option></select></label>
+                <button type="button" id="use-current-insights-folder-btn">Use Explorer folder</button>
+                <button type="button" id="insights-scan-btn">Scan</button>
+            </div>
+            <p id="insights-scan-status" class="scan-status" aria-live="polite">Choose a drive or folder to begin.</p>
+            <div class="stats-grid insights-summary-grid">
+                <div class="stat-card"><div class="stat-top"><span>Total Files</span></div><h2 id="insights-total-files">—</h2></div>
+                <div class="stat-card"><div class="stat-top"><span>Total Folders</span></div><h2 id="insights-total-folders">—</h2></div>
+                <div class="stat-card"><div class="stat-top"><span>Unique Extensions</span></div><h2 id="insights-unique-extensions">—</h2></div>
+                <div class="stat-card"><div class="stat-top"><span>Storage Analyzed</span></div><h2 id="insights-total-size">—</h2></div>
+            </div>
+            <div id="insights-category-cards" class="insights-category-grid"></div>
+            <div class="charts-grid insights-charts-grid">
+                <div class="panel"><div class="panel-heading"><h3>File Type Distribution</h3><span>By file count</span></div><div class="insights-doughnut-wrap"><canvas id="insights-doughnut-chart"></canvas></div></div>
+                <div class="panel"><div class="panel-heading"><h3>Category Storage Usage</h3><span>By size</span></div><div class="insights-bar-wrap"><canvas id="insights-storage-chart"></canvas></div></div>
+            </div>
+            <div class="panel file-panel insights-table-panel"><div class="insights-table-toolbar"><h3>File Extensions</h3><label>Filter category <select id="insights-category-filter"><option value="all">All categories</option><option value="documents">Documents</option><option value="images">Images</option><option value="videos">Videos</option><option value="audio">Audio</option><option value="archives">Archives</option><option value="code">Code</option><option value="others">Others</option></select></label></div><div class="file-table-wrapper"><table><thead><tr><th>Extension</th><th>Category</th><th>File Count</th><th>Total Size</th></tr></thead><tbody id="file-insights-results"><tr><td colspan="4">Scan a drive or folder to view its file insights.</td></tr></tbody></table></div></div>
+        </section>
+
+        <section id="permissions-view" class="page-view hidden">
+            <div class="section-heading"><div><h2>Permissions &amp; Attributes</h2><p>Review access rights and file system attributes for a drive or folder.</p></div></div>
+            <div class="panel largest-controls">
+                <label>Drive <select id="permissions-drive-select"><option value="">Select Drive</option></select></label>
+                <label>Folder <select id="permissions-folder-select"><option value="">Choose a drive first</option></select></label>
+                <button type="button" id="use-current-permissions-folder-btn">Use Explorer folder</button>
+                <button type="button" id="permissions-scan-btn">Scan</button>
+            </div>
+            <p id="permissions-scan-status" class="scan-status" aria-live="polite">Choose a drive or folder to begin.</p>
+            <div class="stats-grid permissions-summary-grid">
+                <div class="stat-card"><div class="stat-top"><span>Total Files Scanned</span></div><h2 id="permissions-total-files">—</h2></div>
+                <div class="stat-card"><div class="stat-top"><span>Read-only Files</span></div><h2 id="permissions-readonly-count">—</h2></div>
+                <div class="stat-card"><div class="stat-top"><span>Hidden Files</span></div><h2 id="permissions-hidden-count">—</h2></div>
+                <div class="stat-card"><div class="stat-top"><span>Executable Files</span></div><h2 id="permissions-executable-count">—</h2></div>
+            </div>
+            <div class="panel file-panel permissions-table-panel">
+                <div class="permissions-table-toolbar"><h3>Files &amp; Folders</h3><label>Filter <select id="permissions-filter"><option value="all">All entries</option><option value="hidden">Hidden</option><option value="read_only">Read-only</option><option value="system">System</option><option value="archive">Archive</option><option value="executable">Executable</option><option value="no_write">No write access</option><option value="no_read">No read access</option><option value="no_execute">No execute access</option><option value="folders">Folders only</option></select></label></div>
+                <div class="file-table-wrapper"><table><thead><tr><th>Name</th><th>Kind</th><th>Permissions</th><th>Read</th><th>Write</th><th>Execute</th><th>Attributes</th><th>Size</th><th>Created</th><th>Last Modified</th></tr></thead><tbody id="permissions-results"><tr><td colspan="10">Scan a drive or folder to list its files and folders.</td></tr></tbody></table></div>
+            </div>
+            <p id="permissions-table-note" class="scan-status"></p>
+            <div class="panel details-panel" id="permissions-file-details"><h3>Entry Details</h3><p>Click a file or folder row to inspect its properties and full path.</p></div>
+        </section>
+        <section id="system-information-view" class="page-view hidden">
+            <div class="section-heading system-info-heading">
+                <div><h2>System Information</h2><p>Live details about this computer and its resources.</p></div>
+                <button type="button" class="refresh-btn" id="system-info-refresh-btn">↻ Refresh</button>
+            </div>
+            <p id="system-info-status" class="scan-status" aria-live="polite">Loading system information...</p>
+            <div class="system-info-grid">
+                <div class="panel system-info-panel"><div class="panel-heading"><h3>Operating System</h3></div><div id="system-os-details" class="system-info-details"></div></div>
+                <div class="panel system-info-panel"><div class="panel-heading"><h3>Computer &amp; Processor</h3></div><div id="system-cpu-details" class="system-info-details"></div><div class="system-meter"><div class="system-meter-heading"><span>CPU Usage</span><strong id="system-cpu-usage">—</strong></div><div class="progress-track"><div id="system-cpu-meter" class="progress-fill"></div></div></div></div>
+                <div class="panel system-info-panel"><div class="panel-heading"><h3>Memory</h3></div><div id="system-memory-details" class="system-info-details"></div><div class="system-meter"><div class="system-meter-heading"><span>RAM Usage</span><strong id="system-memory-usage">—</strong></div><div class="progress-track"><div id="system-memory-meter" class="progress-fill"></div></div></div></div>
+                <div class="panel system-info-panel"><div class="panel-heading"><h3>Session</h3></div><div id="system-session-details" class="system-info-details"></div></div>
+            </div>
+            <div class="panel system-drives-panel"><div class="panel-heading"><h3>Available Disk Drives</h3><span id="system-drive-count"></span></div><div id="system-drive-details"></div></div>
+        </section>
+        <section id="about-view" class="page-view hidden">
+            <div class="about-hero">
+                <div class="about-brand-mark" aria-hidden="true">F</div>
+                <div class="about-hero-copy">
+                    <span class="about-eyebrow">OPERATING SYSTEMS MINI PROJECT</span>
+                    <h2>FileScope <span>– File System Analyzer</span></h2>
+                    <p>A desktop-style web application for exploring files, monitoring storage and understanding the structure of your computer’s file system.</p>
+                </div>
+            </div>
+
+            <section class="about-section">
+                <div class="about-section-heading"><span class="about-section-number">01</span><div><h3>Project Overview</h3><p>Why FileScope was developed and what it helps you do.</p></div></div>
+                <div class="panel about-overview-panel">
+                    <p>FileScope was developed as an Operating Systems mini project to make file-system information easier to explore. It brings drive usage, directory browsing, file metadata and system resource information together in one interactive interface.</p>
+                    <p>Choose a drive or directory to inspect its contents, discover which files use the most space, and see how storage is distributed across file types.</p>
+                </div>
+            </section>
+
+            <section class="about-section">
+                <div class="about-section-heading"><span class="about-section-number">02</span><div><h3>What You Can Do</h3><p>Tools for exploring and understanding your file system.</p></div></div>
+                <div class="about-feature-grid">
+                    <article class="about-feature-card"><span class="about-feature-icon">▦</span><h4>Dashboard</h4><p>See available drives and a quick overview of total, used and free storage.</p></article>
+                    <article class="about-feature-card"><span class="about-feature-icon">▱</span><h4>File Explorer</h4><p>Browse directories, search entries, sort results and inspect file formats.</p></article>
+                    <article class="about-feature-card"><span class="about-feature-icon">◔</span><h4>Storage Analytics</h4><p>Review drive utilization and visualize how storage is being used.</p></article>
+                    <article class="about-feature-card"><span class="about-feature-icon">⇧</span><h4>Largest Files</h4><p>Find and compare the largest files on a selected drive or folder.</p></article>
+                    <article class="about-feature-card"><span class="about-feature-icon">◉</span><h4>File Insights</h4><p>Explore file counts and storage consumption by category and extension.</p></article>
+                    <article class="about-feature-card"><span class="about-feature-icon">⌑</span><h4>Permissions &amp; Attributes</h4><p>Inspect access rights, file attributes and metadata where the system exposes them.</p></article>
+                    <article class="about-feature-card"><span class="about-feature-icon">ⓘ</span><h4>System Information</h4><p>View operating system, processor, memory, uptime and available drive details.</p></article>
+                </div>
+            </section>
+
+            <section class="about-section">
+                <div class="about-section-heading"><span class="about-section-number">03</span><div><h3>Technology Stack</h3><p>Technologies behind FileScope.</p></div></div>
+                <div class="panel about-tech-panel"><div class="file-table-wrapper"><table class="about-tech-table"><thead><tr><th>Technology</th><th>Purpose</th></tr></thead><tbody>
+                    <tr><td><span class="tech-badge tech-python">Python</span></td><td>Backend logic and file-system access</td></tr>
+                    <tr><td><span class="tech-badge tech-flask">Flask</span></td><td>Web framework and JSON APIs</td></tr>
+                    <tr><td><span class="tech-badge tech-html">HTML</span></td><td>Page structure and content</td></tr>
+                    <tr><td><span class="tech-badge tech-css">CSS</span></td><td>Styling, layout and responsive interface</td></tr>
+                    <tr><td><span class="tech-badge tech-js">JavaScript</span></td><td>Frontend interaction and API communication</td></tr>
+                    <tr><td><span class="tech-badge tech-chart">Chart.js</span></td><td>Storage and file-category visualizations</td></tr>
+                    <tr><td><span class="tech-badge tech-psutil">psutil</span></td><td>CPU, memory, uptime and system resource monitoring</td></tr>
+                </tbody></table></div></div>
+            </section>
+
+            <section class="about-section">
+                <div class="about-section-heading"><span class="about-section-number">04</span><div><h3>How It Works</h3><p>From selecting a drive to viewing its analysis.</p></div></div>
+                <ol class="about-workflow">
+                    <li><span>1</span><div><strong>Detect drives</strong><p>FileScope identifies available disk drives and reads their capacity.</p></div></li>
+                    <li><span>2</span><div><strong>Select a location</strong><p>Choose a drive or directory to browse or analyze.</p></div></li>
+                    <li><span>3</span><div><strong>Collect metadata</strong><p>Python scans files and folders and gathers relevant metadata and resource details.</p></div></li>
+                    <li><span>4</span><div><strong>Explore the results</strong><p>Flask APIs send the data to the interface, where JavaScript presents it in tables, cards and charts.</p></div></li>
+                </ol>
+            </section>
+
+            <section class="about-section about-project-grid">
+                <div class="about-section-heading"><span class="about-section-number">05</span><div><h3>Project Information</h3><p>FileScope at a glance.</p></div></div>
+                <div class="panel about-project-panel">
+                    <div class="about-project-item"><span>Project name</span><strong>FileScope</strong></div>
+                    <div class="about-project-item"><span>Project type</span><strong>Operating Systems Mini Project</strong></div>
+                    <div class="about-project-item"><span>Domain</span><strong>Operating Systems / File System Management</strong></div>
+                    <div class="about-project-item"><span>Developed using</span><strong>Python and Flask</strong></div>
+                </div>
+            </section>
+
+            <section class="about-disclaimer"><div class="about-disclaimer-icon">i</div><div><h3>Educational use</h3><p>FileScope is an educational file-system analysis tool. It reads system information and file metadata to help users understand their computer’s storage. It does not replace the operating system’s native file manager.</p></div></section>
+
+            <footer class="about-footer"><span class="about-footer-mark">F</span><p>Built to make file systems easier to explore and understand.</p><span>FileScope v1.0</span></footer>
+        </section>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
